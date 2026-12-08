@@ -1,16 +1,38 @@
-
 # Python virtual environment
 .venv/
+venv/
 
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
 
-# Pytest cache
+# Pytest
 .pytest_cache/
-
-# macOS files
-.DS_Store
 
 # Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded documents and local storage
+backend/storage/
+
+# Frontend dependencies and build
+frontend/node_modules/
+frontend/dist/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log

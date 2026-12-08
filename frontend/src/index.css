@@ -1,0 +1,7 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+
+/* Tema renkleri CSS değişkenidir ("R G B" formatı, Tailwind'in alpha desteği için).
+   Açık tema :root'ta, koyu tema <html class="dark"> olduğunda geçerlidir. */
+:root{--bg:244 246 250;--surface:255 255 255;--line:226 231 240;--ink:15 23 42;--muted:100 116 139;--brand:37 99 235;--navy:11 25 54}
+.dark{--bg:8 16 34;--surface:13 25 50;--line:30 45 78;--ink:226 232 244;--muted:140 155 185;--brand:96 140 250;--navy:6 12 26}
+body{@apply bg-bg text-ink antialiased;font-family:Inter,system-ui,sans-serif}

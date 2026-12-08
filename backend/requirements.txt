@@ -1,4 +1,9 @@
+
 fastapi
 uvicorn[standard]
 pytest
 httpx
+python-multipart
+pypdf
+sqlalchemy
+sentence-transformers
