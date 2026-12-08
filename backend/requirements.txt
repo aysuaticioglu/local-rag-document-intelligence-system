@@ -1,4 +1,3 @@
-
 fastapi
 uvicorn[standard]
 pytest
@@ -7,3 +6,4 @@ python-multipart
 pypdf
 sqlalchemy
 sentence-transformers
+requests

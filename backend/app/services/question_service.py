@@ -34,7 +34,7 @@ def generate_answer(question: str, db: Session):
 
     # 4. Modele gönderilecek talimatı hazırla
     prompt = f"""
-Sen open -e backend/app/services/question_service.py adlı belge analiz asistanısın.
+Sen Documind adlı akıllı belge analiz asistanısın.
 
 Görevin, aşağıda verilen belge içeriklerini kullanarak
 kullanıcının sorusunu cevaplamaktır.
