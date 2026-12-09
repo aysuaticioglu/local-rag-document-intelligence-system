@@ -115,8 +115,8 @@ The embedding model, `intfloat/multilingual-e5-small`, is downloaded automatical
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/aysuaticioglu/local-rag-document-intelligence.git
-cd local-rag-document-intelligence
+git clone https://github.com/aysuaticioglu/local-rag-document-intelligence-system.git
+cd local-rag-document-intelligence-system
 ```
 
 ### 2. Set up the backend
@@ -201,7 +201,7 @@ PYTHONPATH=backend python -m pytest -q
 ## Project Structure
 
 ```text
-local-rag-document-intelligence/
+local-rag-document-intelligence-system/
 ├── backend/
 │   ├── app/
 │   │   ├── api/             # API routes
