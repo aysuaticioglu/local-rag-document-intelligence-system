@@ -15,11 +15,8 @@ export function Header({ page, theme, onTheme, onMenu }: Props) {
       </div>
       <div className="flex items-center gap-2">
         <button onClick={onTheme} className="rounded-lg p-2 hover:bg-bg" aria-label="Toggle theme">{theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>
-        <button className="relative rounded-lg p-2 hover:bg-bg" aria-label="Notifications"><Bell className="h-5 w-5" /><span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-brand" /></button>
-        <div className="ml-2 flex items-center gap-2 rounded-lg border border-line px-2 py-1">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-xs font-semibold text-white">AD</div>
-          <span className="hidden text-sm sm:block">A. Demir</span>
-        </div>
+
+
       </div>
     </header>
   );

@@ -1,7 +1,8 @@
 
 import json
-import numpy as np
+import logging
 
+import numpy as np
 from sqlalchemy.orm import Session
 
 from app.models.document import Document
@@ -9,58 +10,97 @@ from app.models.document_chunk import DocumentChunk
 from app.services.embedding_service import embed_query
 
 
+logger = logging.getLogger(__name__)
+
+
 def search_similar_chunks(
     question: str,
     db: Session,
+    document_id: str | None = None,
     top_k: int = 3,
     min_similarity: float = 0.50
 ):
-    # 1. Kullanıcı sorusunu embedding'e dönüştür
-    query_embedding = embed_query(question)
+    # Kullanıcı sorusunu vektöre dönüştür.
+    query_embedding = np.asarray(
+        embed_query(question),
+        dtype=np.float32
+    )
 
-    # 2. Chunk ve belge bilgilerini birlikte getir
-    chunks = (
+    # Embedding'i bulunan chunk'ları getir.
+    query = (
         db.query(DocumentChunk, Document.filename)
         .join(
             Document,
             DocumentChunk.document_id == Document.id
         )
         .filter(DocumentChunk.embedding.isnot(None))
-        .all()
     )
 
+    # Kullanıcı belirli bir PDF seçtiyse yalnızca onu ara.
+    if document_id is not None:
+        query = query.filter(
+            DocumentChunk.document_id == document_id
+        )
+
+    chunks = query.all()
     results = []
 
-    # 3. Her chunk için benzerlik hesapla
     for chunk, filename in chunks:
+        try:
+            stored_embedding = np.asarray(
+                json.loads(chunk.embedding),
+                dtype=np.float32
+            )
 
-        stored_embedding = np.array(
-            json.loads(chunk.embedding)
-        )
+            # Bozuk veya uyumsuz embedding'leri atla.
+            if (
+                stored_embedding.shape != query_embedding.shape
+                or not np.all(np.isfinite(stored_embedding))
+            ):
+                logger.warning(
+                    "Invalid embedding skipped: chunk_id=%s",
+                    chunk.id
+                )
+                continue
 
-        similarity = np.dot(
-            query_embedding,
-            stored_embedding
-        )
+            # Embedding'ler normalize edildiği için dot product
+            # cosine similarity ile eşdeğerdir.
+            similarity = float(
+                np.dot(query_embedding, stored_embedding)
+            )
 
-        # 4. Minimum benzerlik kontrolü
-        if similarity < min_similarity:
+            # Minimum benzerlik eşiğinin altındaki sonuçları ele.
+            if similarity < min_similarity:
+                continue
+
+            results.append({
+                "chunk_id": chunk.id,
+                "document_id": chunk.document_id,
+                "filename": filename,
+                "chunk_index": chunk.chunk_index,
+                "content": chunk.content,
+                "score": similarity
+            })
+
+        except (ValueError, TypeError, json.JSONDecodeError) as error:
+            logger.warning(
+                "Could not read embedding for chunk %s: %s",
+                chunk.id,
+                error
+            )
             continue
 
-        results.append({
-            "chunk_id": chunk.id,
-            "document_id": chunk.document_id,
-            "filename": filename,
-            "chunk_index": chunk.chunk_index,
-            "content": chunk.content,
-            "score": float(similarity)
-        })
-
-    # 5. Benzerlik puanına göre sırala
+    # En alakalı sonuçları en üste getir.
     results.sort(
         key=lambda item: item["score"],
         reverse=True
     )
 
-    # 6. En iyi sonuçları döndür
+    logger.info(
+        "Retrieval completed: question=%r, candidates=%d, returned=%d",
+        question[:100],
+        len(chunks),
+        min(len(results), top_k)
+    )
+
     return results[:top_k]

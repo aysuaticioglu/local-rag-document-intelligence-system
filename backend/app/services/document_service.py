@@ -1,14 +1,16 @@
 
 import uuid
-from pathlib import Path
 import json
-from app.services.embedding_service import embed_passages
+from pathlib import Path
+
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 from pypdf import PdfReader
+
 from app.models.document import Document
 from app.models.document_chunk import DocumentChunk
 from app.services.chunking_service import split_text
+from app.services.embedding_service import embed_passages
 
 
 STORAGE_DIR = Path("backend/storage/documents")
@@ -50,24 +52,30 @@ async def process_pdf(file: UploadFile, db: Session):
 
     try:
         file_path.write_bytes(contents)
-    except OSError:
+    except OSError as error:
         raise HTTPException(
             status_code=500,
             detail="PDF file could not be saved."
-        )
+        ) from error
 
     try:
         # 7. PDF dosyasını oku
-        reader = PdfReader(str(file_path))
+        try:
+            reader = PdfReader(str(file_path))
+        except Exception as error:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid or corrupted PDF file."
+            ) from error
 
-        # Şifreli PDF kontrolü
+        # 8. Şifreli PDF kontrolü
         if reader.is_encrypted:
             raise HTTPException(
                 status_code=400,
                 detail="Encrypted PDF files are not supported."
             )
 
-        # 8. Sayfaların metinlerini çıkar
+        # 9. Sayfaların metinlerini çıkar
         pages = []
 
         for page in reader.pages:
@@ -76,19 +84,20 @@ async def process_pdf(file: UploadFile, db: Session):
 
         full_text = "\n".join(pages)
 
-        # 9. Metin çıkarılıp çıkarılmadığını kontrol et
+        # 10. Metin çıkarılıp çıkarılmadığını kontrol et
         if not full_text.strip():
             raise HTTPException(
                 status_code=400,
                 detail="No extractable text found in PDF."
             )
 
-        # 10. PDF metnini parçalara ayır
+        # 11. PDF metnini parçalara ayır
         chunks = split_text(full_text)
-        # Her chunk için embedding oluştur
+
+        # 12. Her chunk için embedding oluştur
         embeddings = embed_passages(chunks)
 
-        # 11. Ana belge kaydını oluştur
+        # 13. Ana belge kaydını oluştur
         document = Document(
             id=document_id,
             filename=file.filename,
@@ -98,13 +107,11 @@ async def process_pdf(file: UploadFile, db: Session):
             extracted_text=full_text
         )
 
-        # 12. Her metin parçası için kayıt oluştur
+        # 14. Her metin parçası için kayıt oluştur
         chunk_records = []
 
         for index, chunk_content in enumerate(chunks):
-
             chunk_record = DocumentChunk(
-
                 id=str(uuid.uuid4()),
                 document_id=document_id,
                 chunk_index=index,
@@ -115,9 +122,8 @@ async def process_pdf(file: UploadFile, db: Session):
             )
 
             chunk_records.append(chunk_record)
-     
 
-        # 13. Belgeyi ve parçalarını veritabanına ekle
+        # 15. Belgeyi ve parçalarını veritabanına ekle
         db.add(document)
         db.add_all(chunk_records)
 
@@ -125,7 +131,7 @@ async def process_pdf(file: UploadFile, db: Session):
         db.commit()
         db.refresh(document)
 
-        # 14. API yanıtını oluştur
+        # 16. API yanıtını oluştur
         return {
             "document_id": document.id,
             "filename": document.filename,
@@ -140,11 +146,67 @@ async def process_pdf(file: UploadFile, db: Session):
         file_path.unlink(missing_ok=True)
         raise
 
-    except Exception:
+    except Exception as error:
         db.rollback()
         file_path.unlink(missing_ok=True)
 
         raise HTTPException(
             status_code=500,
             detail="Document and its chunks could not be saved."
+        ) from error
+
+
+def delete_document(document_id: str, db: Session):
+    # 1. Silinecek belgeyi bul
+    document = (
+        db.query(Document)
+        .filter(Document.id == document_id)
+        .first()
+    )
+
+    # 2. Belge bulunamazsa 404 hatası döndür
+    if document is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found."
         )
+
+    # 3. PDF dosyasının fiziksel yolunu sakla
+    file_path = Path(document.file_path)
+
+    try:
+        # 4. Belgeye bağlı metin parçalarını sil
+        db.query(DocumentChunk).filter(
+            DocumentChunk.document_id == document_id
+        ).delete(synchronize_session=False)
+
+        # 5. Ana belge kaydını sil
+        db.delete(document)
+
+        # 6. Veritabanı değişikliklerini kaydet
+        db.commit()
+
+    except Exception as error:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Document could not be deleted."
+        ) from error
+
+    # 7. Fiziksel PDF dosyasını sil
+    try:
+        file_path.unlink(missing_ok=True)
+    except OSError as error:
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "Document was deleted from database, "
+                "but PDF file could not be removed."
+            )
+        ) from error
+
+    return {
+        "message": "Document deleted successfully.",
+        "document_id": document_id
+    }

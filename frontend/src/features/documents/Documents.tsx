@@ -9,6 +9,7 @@ import {
   AlertCircle,
   RefreshCw,
   X,
+  Trash2,
 } from "lucide-react";
 
 import { Card } from "../../components/ui/Card";
@@ -59,6 +60,10 @@ export function Documents() {
 
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
+
+  // Silme işlemi state'leri
+  const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState("");
 
   // Backend üzerinden kayıtlı belgeleri getir
   const loadDocuments = useCallback(async () => {
@@ -167,6 +172,52 @@ export function Documents() {
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+  // PDF silme işlemi
+  async function handleDelete(document: DocumentItem) {
+    const confirmed = window.confirm(
+      `"${document.filename}" belgesini silmek istediğine emin misin? Bu işlem geri alınamaz.`
+    );
+
+    if (!confirmed) return;
+
+    setDeletingDocumentId(document.id);
+    setDeleteError("");
+
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:8000/documents/${document.id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+
+        throw new Error(
+          errorData.detail || "Belge silinemedi."
+        );
+      }
+
+      // Silinen belge detaylarda açıksa paneli kapat
+      if (selectedDocument?.id === document.id) {
+        setSelectedDocument(null);
+      }
+
+      // Silme başarılı olunca listeyi yenile
+      await loadDocuments();
+
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error
+          ? err.message
+          : "Beklenmeyen bir hata oluştu."
+      );
+    } finally {
+      setDeletingDocumentId(null);
     }
   }
 
@@ -306,33 +357,64 @@ export function Documents() {
         ) : (
           <div className="mt-5 space-y-3">
             {documents.map((document) => (
-              <button
+              <div
                 key={document.id}
-                onClick={() => loadDocumentDetails(document.id)}
-                className="flex w-full items-center gap-3 rounded-lg border border-line p-4 text-left transition-colors hover:bg-bg"
+                className="flex items-center gap-3 rounded-lg border border-line p-4 transition-colors hover:bg-bg"
               >
-                <div className="rounded-lg bg-brand/10 p-3 text-brand">
-                  <FileText className="h-5 w-5" />
-                </div>
+                {/* Belge detayını açma alanı */}
+                <button
+                  onClick={() => loadDocumentDetails(document.id)}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                >
+                  <div className="rounded-lg bg-brand/10 p-3 text-brand">
+                    <FileText className="h-5 w-5" />
+                  </div>
 
-                <div className="min-w-0 flex-1">
-                  <p className="break-all text-sm font-medium">
-                    {document.filename}
-                  </p>
+                  <div className="min-w-0 flex-1">
+                    <p className="break-all text-sm font-medium">
+                      {document.filename}
+                    </p>
 
-                  <p className="mt-1 text-xs text-muted">
-                    {document.page_count} pages ·{" "}
-                    {document.character_count.toLocaleString()} characters
-                  </p>
+                    <p className="mt-1 text-xs text-muted">
+                      {document.page_count} pages ·{" "}
+                      {document.character_count.toLocaleString()} characters
+                    </p>
 
-                  <p className="mt-1 text-xs text-muted">
-                    {new Date(document.created_at).toLocaleString("tr-TR")}
-                  </p>
-                </div>
+                    <p className="mt-1 text-xs text-muted">
+                      {new Date(document.created_at).toLocaleString("tr-TR")}
+                    </p>
+                  </div>
 
-                <FileText className="h-5 w-5 shrink-0 text-muted" />
-              </button>
+                  <FileText className="h-5 w-5 shrink-0 text-muted" />
+                </button>
+
+                {/* Silme butonu */}
+                <button
+                  onClick={() => handleDelete(document)}
+                  disabled={deletingDocumentId === document.id}
+                  title="Delete document"
+                  className="flex shrink-0 items-center gap-2 rounded-lg border border-red-500/30 px-3 py-2 text-sm text-red-500 transition-colors hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {deletingDocumentId === document.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
+
+                  <span className="hidden sm:inline">
+                    Delete
+                  </span>
+                </button>
+              </div>
             ))}
+          </div>
+        )}
+
+        {/* Silme hatası */}
+        {deleteError && (
+          <div className="mt-4 flex items-start gap-2 rounded-lg bg-red-500/10 p-3 text-sm text-red-500">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            {deleteError}
           </div>
         )}
       </Card>
