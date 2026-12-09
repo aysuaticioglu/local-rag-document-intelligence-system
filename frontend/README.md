@@ -1,4 +1,4 @@
-# Documind — Frontend (Faz 1: uygulama kabuğu)
+# Local RAG-Based Document Intelligence System
 
 Çalıştırma: `npm install && npm run dev`  (http://localhost:5173)
 

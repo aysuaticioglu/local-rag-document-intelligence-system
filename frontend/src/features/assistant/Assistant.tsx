@@ -165,7 +165,7 @@ export function Assistant() {
               <Bot className="mb-3 h-12 w-12 text-brand" />
 
               <h2 className="font-semibold">
-                Welcome to Documind
+               Welcome to Document Intelligence
               </h2>
 
               <p className="mt-2 text-sm text-muted">
@@ -280,7 +280,7 @@ export function Assistant() {
             onKeyDown={(e) => {
               if (e.key === "Enter") sendQuestion();
             }}
-            placeholder="Ask Documind..."
+            placeholder="Ask a question about your documents..."
             className="min-w-0 flex-1 rounded-lg border border-line bg-bg px-4 py-3 text-sm outline-none focus:border-brand"
             disabled={loading}
           />

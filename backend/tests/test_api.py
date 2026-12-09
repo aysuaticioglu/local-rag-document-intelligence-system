@@ -19,7 +19,7 @@ def test_home():
 
     assert response.status_code == 200
     assert response.json() == {
-        "message": "Documind is running!"
+        "message": "Local RAG Document Intelligence is running!"
     }
 
 
@@ -163,7 +163,7 @@ def test_upload_valid_pdf(client, db_session, monkeypatch, tmp_path):
     # PDF okuyucusunu test için taklit ediyoruz
     class FakePage:
         def extract_text(self):
-            return "Documind test document content."
+            return "Document Intelligence test document content."
 
     class FakeReader:
         is_encrypted = False

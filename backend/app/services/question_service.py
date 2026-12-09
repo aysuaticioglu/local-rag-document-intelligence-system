@@ -113,7 +113,7 @@ Parça: {chunk["chunk_index"]}
 
     # 4. Cevap üretme talimatını hazırla.
     prompt = f"""
-Sen Documind adlı bir belge analiz asistanısın.
+Sen, yüklenen belgelerin içeriğine dayanarak soruları yanıtlayan bir belge analiz asistanısın.
 
 Görevin, kullanıcının sorusunu SADECE verilen belge
 içeriklerine dayanarak cevaplamaktır.

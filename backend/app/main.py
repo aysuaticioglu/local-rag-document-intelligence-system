@@ -31,14 +31,14 @@ def create_tables():
 
 @app.get("/")
 def home():
-    return {"message": "Documind is running!"}
+    return {"message": "Local RAG Document Intelligence is running!"}
 
 
 @app.get("/health")
 def health_check():
     return {
         "status": "healthy",
-        "service": "Documind"
+        "service": "Local RAG Document Intelligence"
     }
 
 
