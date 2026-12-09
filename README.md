@@ -1,19 +1,19 @@
-# Local RAG Document Intelligence
+# Local RAG-Based Document Intelligence System
 
-**Documind** is a local AI-powered document assistant that lets you upload PDF files, search their contents semantically, and ask questions grounded in the information they contain.
+A local AI-powered application for PDF processing, semantic retrieval, and context-aware question answering.
 
-The project uses a Retrieval-Augmented Generation (RAG) workflow: PDF text is extracted, split into smaller chunks, converted into embeddings, and retrieved when a question is asked. A local language model then generates an answer using the retrieved passages.
+This project uses **Retrieval-Augmented Generation (RAG)** to answer questions based on information contained in uploaded PDF documents. It combines a local Large Language Model (LLM), running through Ollama, with a separate embedding model for semantic search.
 
 ## Features
 
 - **PDF ingestion:** Upload PDF documents and extract their text.
 - **Text chunking:** Split extracted content into smaller passages for retrieval.
-- **Semantic search:** Create multilingual embeddings with `intfloat/multilingual-e5-small` and retrieve relevant passages.
-- **Document-aware Q&A:** Ask questions about all uploaded documents or a selected document.
+- **Semantic search:** Convert document passages and questions into vector embeddings using `intfloat/multilingual-e5-small`.
+- **Document-aware Q&A:** Ask questions across uploaded documents or about a selected document.
 - **Source references:** Return the document passages used to generate an answer.
 - **Document management:** List, inspect, and delete uploaded documents.
 - **Knowledge Base:** View document, chunk, and embedding statistics and inspect individual chunks.
-- **Local LLM integration:** Generate answers through Ollama using `qwen2.5:3b`.
+- **Local LLM integration:** Generate answers locally through Ollama using `qwen2.5:3b`.
 
 ## Tech Stack
 
@@ -23,9 +23,27 @@ The project uses a Retrieval-Augmented Generation (RAG) workflow: PDF text is ex
 | Backend | Python, FastAPI |
 | Database | SQLite, SQLAlchemy |
 | PDF processing | pypdf |
-| Embeddings | Sentence Transformers, multilingual-e5-small |
-| LLM runtime | Ollama, qwen2.5:3b |
+| Embeddings | Sentence Transformers, `intfloat/multilingual-e5-small` |
+| LLM runtime | Ollama, `qwen2.5:3b` |
 | Testing | pytest, HTTPX |
+
+## AI Components
+
+The application uses two different AI models for two different tasks:
+
+### 1. Large Language Model (LLM): Qwen 2.5 3B
+
+- Runs locally through Ollama.
+- Generates natural-language answers.
+- Uses retrieved PDF passages as context when answering questions.
+
+### 2. Embedding model: multilingual-e5-small
+
+- Converts document chunks and user questions into numerical vector representations.
+- Enables semantic similarity search.
+- Helps retrieve relevant passages even when the wording of a question differs from the document.
+
+**Note:** The embedding model is not the LLM. It supports retrieval, while Qwen generates the final answer.
 
 ## Architecture
 
@@ -45,14 +63,15 @@ The project uses a Retrieval-Augmented Generation (RAG) workflow: PDF text is ex
              ▼                  ▼                  ▼
       ┌─────────────┐   ┌──────────────┐   ┌──────────────┐
       │ PDF Service │   │ Retrieval    │   │ Ollama       │
-      │ pypdf       │   │ Service      │   │ qwen2.5:3b   │
+      │ pypdf       │   │ Service      │   │ Qwen 2.5 3B  │
       └──────┬──────┘   └──────┬───────┘   └──────────────┘
              │                 │
              ▼                 ▼
       ┌─────────────┐   ┌──────────────┐
-      │ Chunking    │   │ Embeddings   │
-      │ Service     │   │ multilingual │
-      └──────┬──────┘   │ -e5-small    │
+      │ Chunking    │   │ Embedding    │
+      │ Service     │   │ Model        │
+      └──────┬──────┘   │ multilingual │
+             │          │ -e5-small    │
              │          └──────┬───────┘
              └────────┬────────┘
                       ▼
@@ -69,9 +88,10 @@ The project uses a Retrieval-Augmented Generation (RAG) workflow: PDF text is ex
 2. The backend extracts its text and splits it into chunks.
 3. The embedding model converts each chunk into a vector representation.
 4. Document and chunk data are stored in SQLite.
-5. When a question arrives, the backend embeds the question and retrieves relevant chunks.
-6. Ollama generates an answer using the retrieved document context.
-7. The API returns the answer together with its source passages.
+5. When a question arrives, the backend converts it into an embedding and retrieves semantically relevant chunks.
+6. The retrieved passages are sent to the Qwen 2.5 3B LLM through Ollama as context.
+7. The LLM generates an answer based on the retrieved context.
+8. The API returns the answer together with its source passages.
 
 ## Prerequisites
 
@@ -95,8 +115,8 @@ The embedding model, `intfloat/multilingual-e5-small`, is downloaded automatical
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/aysuaticioglu/documind.git
-cd documind
+git clone https://github.com/aysuaticioglu/local-rag-document-intelligence.git
+cd local-rag-document-intelligence
 ```
 
 ### 2. Set up the backend
@@ -181,7 +201,7 @@ PYTHONPATH=backend python -m pytest -q
 ## Project Structure
 
 ```text
-documind/
+local-rag-document-intelligence/
 ├── backend/
 │   ├── app/
 │   │   ├── api/             # API routes
@@ -203,9 +223,9 @@ documind/
 
 ## Notes
 
-- Documind is configured to run locally. The frontend, backend, and Ollama service must be running for the full application experience.
-- The language model generates answers from retrieved document passages. If the retrieved content does not contain enough information, the assistant is designed to report that it cannot find a sufficient answer.
-- Uploaded documents and the SQLite database are local application data. They are not intended to be committed to the repository.
+- The application is designed to run locally. The frontend, backend, and Ollama service must be running for the full application experience.
+- The LLM generates answers using retrieved document passages as context. If the retrieved content does not contain enough information, the assistant is designed to report that it cannot find a sufficient answer.
+- Uploaded documents and the SQLite database are local application data. They should not be committed to the repository.
 
 ## License
 
