@@ -230,3 +230,148 @@ local-rag-document-intelligence-system/
 ## License
 
 No license has been specified yet. All rights reserved unless a license is added to this repository.
+
+---
+
+## System Architecture
+
+The application follows a containerized client-server architecture.
+
+```mermaid
+flowchart TD
+    A[React + TypeScript Frontend] --> B[Vite Development Server]
+    B --> C[FastAPI Backend]
+    C --> D[PDF Text Extraction]
+    D --> E[Document Chunking]
+    E --> F[Multilingual Embeddings]
+    F --> G[Semantic Retrieval]
+    G --> H[Ollama LLM]
+    H --> I[Context-Grounded Answer]
+    I --> A
+
+    C --> J[(SQLite Database)]
+    C --> K[Document Storage]
+    F --> L[(Embedding Cache)]
+```
+
+## Docker Deployment
+
+The project uses Docker Compose to run the frontend and backend as separate services.
+
+### Services
+
+| Service | Technology | Port |
+|---|---|---|
+| Frontend | React, TypeScript, Vite | 5173 |
+| Backend | FastAPI, Python 3.12 | 8000 |
+| Database | SQLite | Persistent storage |
+| LLM | Ollama | Host machine |
+
+### Prerequisites
+
+- Docker Desktop
+- Docker Compose
+- Ollama installed on the host machine
+- `qwen2.5:3b` Ollama model
+
+### Start Ollama
+
+Pull the required model:
+
+```bash
+ollama pull qwen2.5:3b
+```
+
+Make sure Ollama is running on the host machine.
+
+### Run with Docker Compose
+
+Clone the repository:
+
+```bash
+git clone https://github.com/aysuaticioglu/local-rag-document-intelligence-system.git
+
+cd local-rag-document-intelligence-system
+```
+
+Build and start the application:
+
+```bash
+docker compose up -d --build
+```
+
+Check running containers:
+
+```bash
+docker compose ps
+```
+
+Check backend logs:
+
+```bash
+docker compose logs -f backend
+```
+
+Check frontend logs:
+
+```bash
+docker compose logs -f frontend
+```
+
+### Access the Application
+
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8000
+- API Documentation: http://localhost:8000/docs
+- Health Check: http://localhost:8000/health
+
+### Health Monitoring
+
+The backend container includes a Docker healthcheck that monitors the `/health` endpoint.
+
+Healthcheck configuration:
+
+- Interval: 30 seconds
+- Timeout: 10 seconds
+- Retries: 3
+- Start period: 60 seconds
+
+Check container health:
+
+```bash
+docker compose ps
+```
+
+### Persistent Data
+
+Docker volumes and bind mounts are configured to preserve application data:
+
+- `backend/data`: SQLite database
+- `backend/storage/documents`: Uploaded PDF documents
+- `embedding-cache`: Cached embedding models
+
+Application data is stored outside the container's writable layer to help preserve it across container recreation.
+
+### Stop the Application
+
+```bash
+docker compose down
+```
+
+To remove containers and the Compose network while preserving persistent volumes:
+
+```bash
+docker compose down
+```
+
+## Key Engineering Practices
+
+- Containerized frontend and backend services
+- Docker Compose orchestration
+- Backend health monitoring
+- Persistent database and document storage
+- Environment-based configuration
+- Local LLM integration with Ollama
+- Semantic document retrieval
+- Automated backend testing and frontend build through GitHub Actions
+

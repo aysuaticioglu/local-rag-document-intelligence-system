@@ -1,0 +1,43 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    image: local-rag-backend:latest
+    container_name: local-rag-backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: "sqlite:////app/data/documind.db"
+      STORAGE_DIR: "/app/storage/documents"
+      OLLAMA_URL: "http://host.docker.internal:11434/api/chat"
+      OLLAMA_MODEL: "qwen2.5:3b"
+      HF_HOME: "/app/model-cache"
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/storage/documents:/app/storage/documents
+      - embedding-cache:/app/model-cache
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    image: local-rag-frontend:latest
+    container_name: local-rag-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  embedding-cache:

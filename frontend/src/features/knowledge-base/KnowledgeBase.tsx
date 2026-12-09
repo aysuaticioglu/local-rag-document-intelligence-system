@@ -48,8 +48,8 @@ export function KnowledgeBase() {
     const fetchData = async () => {
       try {
         const [statsResponse, documentsResponse] = await Promise.all([
-          fetch("http://127.0.0.1:8000/knowledge-base/stats"),
-          fetch("http://127.0.0.1:8000/documents"),
+          fetch("/knowledge-base/stats"),
+          fetch("/documents"),
         ]);
 
         if (!statsResponse.ok || !documentsResponse.ok) {
@@ -81,7 +81,7 @@ export function KnowledgeBase() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/knowledge-base/documents/${documentId}/chunks`
+        `/knowledge-base/documents/${documentId}/chunks`
       );
 
       if (!response.ok) {

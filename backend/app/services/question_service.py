@@ -8,8 +8,17 @@ from sqlalchemy.orm import Session
 from app.services.retrieval_service import search_similar_chunks
 
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
-MODEL_NAME = "qwen2.5:3b"
+import os
+
+OLLAMA_URL = os.getenv(
+    "OLLAMA_URL",
+    "http://localhost:11434/api/chat"
+)
+
+MODEL_NAME = os.getenv(
+    "OLLAMA_MODEL",
+    "qwen2.5:3b"
+)
 
 logger = logging.getLogger(__name__)
 

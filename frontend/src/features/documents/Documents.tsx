@@ -72,7 +72,7 @@ export function Documents() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/documents"
+        "/documents"
       );
 
       if (!response.ok) {
@@ -101,7 +101,7 @@ export function Documents() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/documents/${documentId}`
+        `/documents/${documentId}`
       );
 
       if (!response.ok) {
@@ -141,7 +141,7 @@ export function Documents() {
       formData.append("file", file);
 
       const response = await fetch(
-        "http://127.0.0.1:8000/documents/upload",
+        "/documents/upload",
         {
           method: "POST",
           body: formData,
@@ -188,7 +188,7 @@ export function Documents() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/documents/${document.id}`,
+        `/documents/${document.id}`,
         {
           method: "DELETE",
         }

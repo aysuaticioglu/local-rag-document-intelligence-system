@@ -35,7 +35,7 @@ export function Dashboard() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/knowledge-base/stats"
+        "/knowledge-base/stats"
       );
 
       if (!response.ok) {

@@ -11,9 +11,14 @@ from app.models.document import Document
 from app.models.document_chunk import DocumentChunk
 from app.services.chunking_service import split_text
 from app.services.embedding_service import embed_passages
+import os
 
-
-STORAGE_DIR = Path("backend/storage/documents")
+STORAGE_DIR = Path(
+    os.getenv(
+        "STORAGE_DIR",
+        "backend/storage/documents"
+    )
+)
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
 

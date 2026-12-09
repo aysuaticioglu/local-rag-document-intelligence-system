@@ -1,9 +1,14 @@
 
+import os
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 # SQLite veritabanı dosyasının konumu
-DATABASE_URL = "sqlite:///./backend/documind.db"
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "sqlite:///./backend/documind.db"
+)
 
 # Veritabanı motoru
 engine = create_engine(
@@ -23,7 +28,6 @@ Base = declarative_base()
 
 def get_db():
     db = SessionLocal()
-
     try:
         yield db
     finally:
