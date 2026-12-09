@@ -1,4 +1,4 @@
-# Documind
+# Local RAG Document Intelligence
 
 **Documind** is a local AI-powered document assistant that lets you upload PDF files, search their contents semantically, and ask questions grounded in the information they contain.
 
